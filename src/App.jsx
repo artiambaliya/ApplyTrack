@@ -15,7 +15,7 @@ function App() {
 
   const [applications, setApplications] = useState([])
 
-const [showForm, setShowForm] = useState(false)
+  const [showForm, setShowForm] = useState(false)
 
   const [editingId, setEditingId] = useState(null)
 
@@ -50,20 +50,30 @@ const [showForm, setShowForm] = useState(false)
       alert("Company name and job role cannot be empty.");
       return;
     }
+
+    const cleanCompany = company.trim();
+    const cleanRole = role.trim();
+
+    const today = new Date().toISOString().split("T")[0];
+
+    if (appliedDate > today) {
+      alert("Application date cannot be in the future.");
+      return;
+    }
+
     const newApplication = {
       id: Date.now(),
-      company: company,
-      role: role,
+      company: cleanCompany,
+      role: cleanRole,
       appliedDate: appliedDate,
       status: status
     };
-
 
     if (editingId !== null) {
       setApplications(
         applications.map((app) =>
           app.id === editingId ?
-            { ...app, company, role, appliedDate, status }
+            { ...app, company: cleanCompany, role: cleanRole, appliedDate, status }
             : app
         )
       );
@@ -160,7 +170,7 @@ const [showForm, setShowForm] = useState(false)
           {showForm && (
             <div className='application-form'>
 
-          <h3>{editingId !== null ? "Edit Application" : "Add a New Application"}</h3>
+              <h3>{editingId !== null ? "Edit Application" : "Add a New Application"}</h3>
               <form onSubmit={handleSubmit}>
 
                 <label>Company Name</label>
@@ -184,6 +194,7 @@ const [showForm, setShowForm] = useState(false)
                   type="date"
                   value={appliedDate}
                   onChange={(e) => setAppliedDate(e.target.value)}
+                  max={new Date().toISOString().split("T")[0]}
                   required />
 
                 <label>Application Status</label>
